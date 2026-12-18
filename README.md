@@ -1,16 +1,16 @@
 # Classifying Cell Types in Single-Cell Data: Genes vs. Biological Pathways
 
-In this project I used machine learning to predict the cell type of blood cells from their gene expression. Then I asked a second question: what happens if I give the model *biological pathways* instead of single genes?
+In this project I used machine learning to predict the cell type of blood cells from their gene expression. What happens if I give the model *biological pathways* instead of single genes?
 
 The full code and explanations are in the notebook: [`Single_cell_ML_project_clean.ipynb`](Single_cell_ML_project_clean.ipynb).
 
 ---
 
-## 1. Why I did this project
+## 1. Purpose
 
 Single-cell RNA sequencing (scRNA-seq) tells us how active each gene is in each single cell. A typical dataset has thousands of genes per cell, so it is a good playground for machine learning.
 
-Models that use thousands of genes can predict very well, but it is hard to connect their predictions to real biology. So I wanted to answer two questions:
+Models that use thousands of genes can predict very well, but it is hard to connect their predictions to real biology. So I wanted to answer those two questions:
 
 - **RQ1 (gene level):** How well can classical machine learning classify cell types from gene expression?
 - **RQ2 (pathway level):** If I replace genes with pathway scores (using Reactome, a database of biological pathways), does the model still work? What do we gain and what do we lose?
