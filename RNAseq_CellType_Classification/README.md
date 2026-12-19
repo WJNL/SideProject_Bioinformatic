@@ -135,14 +135,7 @@ The 30-gene model has an advantage, because its genes are selected with the labe
 
 This was my main hope, and my honest answer is: **not automatically**. Pathways have biological names, which sounds nice. But my score is just a simple average. It does not know about activation, inhibition, or which genes are more important inside a pathway. I also did not test if people can explain pathway predictions better than gene predictions. So I see this as a first exploration, not as a finished interpretable model.
 
-## 7. What I learned
-
-- A strong baseline matters. A simple, regularised linear model was slightly better than a tuned forest and easier to explain.
-- Always look at the errors, not only the accuracy. 94% accuracy hid a clear CD4/CD8 problem.
-- Adding biological knowledge to the features does not automatically improve performance or interpretability. You have to design it carefully.
-- This made me want to explore models that use biological structure (pathways, interaction networks) *inside* the model design, not only for explaining it afterwards.
-
-## 8. Limitations
+## 7. Limitations
 
 - One small dataset from one donor. PBMC 3k comes from a single healthy donor (10x Genomics). I did not test on independent data, so I cannot say how well the models work for a new donor. Cells of the same donor are in both training and test sets, so the results can look better than they really are.
 - The cell types are graph-based clusters (Louvain in the processed version), computed on the same expression data and then named by hand with known marker genes. So the models partly learn to reproduce a clustering, and some of the CD4/CD8 errors may come from where the cluster boundary was drawn, not from the model. I did not test this. Independent labels (for example surface protein data) would be needed.
@@ -151,7 +144,7 @@ This was my main hope, and my honest answer is: **not automatically**. Pathways 
 - Only simple mean-based pathway scores. Rank-based methods (like AUCell) could give different results.
 - In the gene-level part, the later models used genes selected once on the full training set (not inside each fold). The first grid search, which did the selection inside the folds, gave almost the same score (0.937 vs 0.936), so I think the effect is small. The test set was never used for selection.
 
-## 9. How to run it
+## 8. How to run it
 
 ```bash
 pip install scanpy scikit-learn pandas numpy matplotlib seaborn gseapy
