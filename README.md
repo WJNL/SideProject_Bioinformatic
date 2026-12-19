@@ -37,7 +37,7 @@ Dataset reference: [NLM Malaria Cell Image Dataset](https://lhncbc.nlm.nih.gov/p
 ---
 
 ### 2. Heart Disease Prediction
-**Course Project | Classical Machine Learning**
+**Team Course Project | Classical Machine Learning**
 
 Compared classification methods for heart disease prediction using the UCI Heart Disease dataset.
 
