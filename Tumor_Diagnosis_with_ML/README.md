@@ -39,9 +39,8 @@ Malaria is a mosquito-borne infectious disease caused by *Plasmodium* parasites 
 
 ```
 .
-├── Tumor_Diagnosis_with_ML.ipynb   # Task 1: feature selection, Random Forest, SVM
-├── Project2_CNN.ipynb              # Task 2: CNN for malaria cell classification
-├── Project2_report.pdf             # Full project report
+├── Task1_Tumor_Diagnosis_with_ML.ipynb   # Task 1: feature selection, Random Forest, SVM
+├── Task2_CNN.ipynb              # Task 2: CNN for malaria cell classification
 └── README.md
 ```
 
