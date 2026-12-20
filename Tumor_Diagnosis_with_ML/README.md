@@ -1,152 +1,194 @@
-# Project 2: Machine Learning and Deep Learning for Cell-Based Diagnosis
+# Project 2: Tumor Diagnosis with Machine Learning and Malaria Detection with Deep Learning
 
-**Contributors:** Minie Jung, Kunaphas Kongkitimanon, Wan-Ju Chang
-
-This repository contains two diagnostic classification tasks on biomedical data:
-
-| Task | Problem | Data type | Methods | Test performance |
-|------|---------|-----------|---------|------------------|
-| 1 | Benign vs. malignant breast tumor | Tabular (30 nuclear features) | Statistical feature selection + Random Forest / linear SVM | Accuracy 0.97 (RF), 0.93 (SVM) |
-| 2 | Malaria-parasitized vs. uninfected blood cell | Images (64×64 RGB) | Convolutional neural network (Keras) | Accuracy 0.97, macro F1 0.97 |
+**Authors:** Minie Jung, Kunaphas Kongkitimanon, Wan-Ju Chang
 
 ---
 
-## Table of Contents
+## Abstract
 
-1. [Scientific Background](#scientific-background)
-2. [Repository Structure](#repository-structure)
-3. [Task 1: Tumor Diagnosis with Traditional Machine Learning](#task-1-tumor-diagnosis-with-traditional-machine-learning)
-4. [Task 2: Malaria Cell Detection with Deep Learning](#task-2-malaria-cell-detection-with-deep-learning)
-5. [Discussion](#discussion)
-6. [Getting Started](#getting-started)
-7. [References](#references)
+This project addresses two biomedical classification problems. In **Task 1**, we select informative features from the Wisconsin Diagnostic Breast Cancer (WDBC) dataset using descriptive statistics and use them to classify tumors as benign or malignant with Random Forest and Support Vector Machine (SVM) classifiers. In **Task 2**, we train a convolutional neural network (CNN) to distinguish malaria-parasitized from uninfected blood cells in microscopy images.
 
----
-
-## Scientific Background
-
-### Breast tumor diagnosis (Task 1)
-
-Breast tumors are either **benign** (non-cancerous; abnormal growth that does not invade surrounding tissue) or **malignant** (cancerous; damages surrounding tissue and is life-threatening). Street et al., *"Nuclear Feature Extraction for Breast Tumor Diagnosis"*, isolate each nucleus from a fine-needle-aspirate image using an active contour ("snake") model and quantify nuclear size, shape and texture. The resulting features form the Wisconsin Diagnostic Breast Cancer (WDBC) dataset used here.
-
-### Malaria detection (Task 2)
-
-Malaria is a mosquito-borne infectious disease caused by *Plasmodium* parasites transmitted by female *Anopheles* mosquitoes [1]. Diagnosis relies on manual microscopic examination of blood smears, in which an expert classifies and counts parasitized and uninfected cells. This process scales poorly where expertise is scarce, which makes automated, image-based detection with deep learning an attractive alternative.
-
----
+| Task | Problem | Data | Methods | Test performance |
+|------|---------|------|---------|------------------|
+| 1 | Benign vs. malignant breast tumor | 30 tabular nuclear features | Statistical feature selection, Random Forest, linear SVM | Accuracy **0.97** (RF), **0.93** (SVM) |
+| 2 | Parasitized vs. uninfected blood cell | 27,558 cell images (64×64 RGB) | 3-block CNN (Keras) | Accuracy **0.97**, macro F1 **0.97** |
 
 ## Repository Structure
 
 ```
 .
 ├── Task1_Tumor_Diagnosis_with_ML.ipynb   # Task 1: feature selection, Random Forest, SVM
-├── Task2_CNN.ipynb              # Task 2: CNN for malaria cell classification
+├── Task2_CNN.ipynb                       # Task 2: CNN for malaria cell classification
+├── images/                               # Figures used in this README
 └── README.md
 ```
 
+## Table of Contents
+
+1. [Scientific Background](#scientific-background)
+2. [Task 1: Traditional Machine Learning](#task-1-traditional-machine-learning)
+3. [Task 2: Deep Learning](#task-2-deep-learning)
+4. [Discussion](#discussion)
+5. [Getting Started](#getting-started)
+6. [References](#references)
+
 ---
 
-## Task 1: Tumor Diagnosis with Traditional Machine Learning
+## Scientific Background
 
-**Notebook:** `Tumor_Diagnosis_with_ML.ipynb`
+### Task 1: Breast tumor diagnosis
 
-### Data
+Breast tumors are either **benign** or **malignant**. Benign tumors are non-cancerous and grow abnormally, but they do not spread to surrounding tissue. Malignant tumors are cancerous and life-threatening because they damage surrounding tissue. In *"Nuclear Feature Extraction for Breast Tumor Diagnosis"*, Street et al. [2] extract features from a set of cells to build a system that distinguishes benign from malignant tumors. To compute the features, each nucleus is isolated from the image with a snake (active contour) model, and nuclear size, shape and texture are analysed.
 
-The [WDBC dataset](https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.data) contains 569 samples (357 benign, 212 malignant). Each sample has an ID, a diagnosis label (`M` / `B`) and ten nuclear characteristics, each reported as **mean**, **standard error (se)** and **worst** value, giving 30 numeric features:
+### Task 2: Malaria detection
 
-`radius`, `texture`, `perimeter`, `area`, `smoothness`, `compactness`, `concavity`, `concave points`, `symmetry`, `fractal dimension`
+Malaria is a deadly, infectious, mosquito-borne disease caused by *Plasmodium* parasites, which are transmitted by the bites of infected female *Anopheles* mosquitoes [1]. Manual examination of blood smears requires an expert to classify and count parasitized and uninfected cells. This process may not scale well, especially in regions where such expertise is hard to find. Malaria detection can therefore benefit from automation with deep learning.
 
-The ID column is dropped before analysis.
+---
 
-### Feature selection pipeline
+## Task 1: Traditional Machine Learning
 
-The goal is to reduce 30 features to a small, informative, non-redundant subset using only descriptive statistics.
+**Notebook:** [`Task1_Tumor_Diagnosis_with_ML.ipynb`](Task1_Tumor_Diagnosis_with_ML.ipynb)
 
-1. **Class separability scoring.** Each feature is ranked (1 = best) on three criteria, and the three ranks are summed into a total score:
-   - *Histogram overlap*: the overlap area between the malignant and benign distributions (30 bins); smaller overlap means better separation.
-   - *Outliers*: the number of outliers per feature; fewer is better.
-   - *Effect size* (Cohen's d): values above 0.8 indicate clearly different groups. Features below this threshold (e.g. `smoothness_mean`, `symmetry_mean`, `fractal_dimension_mean`, `texture_se`, `smoothness_se`, `compactness_se`, `concavity_se`, `symmetry_se`, `fractal_dimension_se`, `fractal_dimension_worst`) are weak discriminators.
+### Data description
+
+The [WDBC dataset](https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.data) contains 569 samples (357 benign, 212 malignant) with 32 attributes: an ID, the diagnosis (`M` = malignant, `B` = benign) and ten nuclear characteristics. Each characteristic is reported as the **mean**, the **standard error (se)** and the **worst** value, giving 30 numeric features. The ID column is dropped before analysis.
+
+| Column | Feature (mean / se / worst) |
+|--------|-----------------------------|
+| 3 / 13 / 23 | radius |
+| 4 / 14 / 24 | texture |
+| 5 / 15 / 25 | perimeter |
+| 6 / 16 / 26 | area |
+| 7 / 17 / 27 | smoothness |
+| 8 / 18 / 28 | compactness |
+| 9 / 19 / 29 | concavity |
+| 10 / 20 / 30 | concave points |
+| 11 / 21 / 31 | symmetry |
+| 12 / 22 / 32 | fractal dimension |
+
+### Summary of the data statistics
+
+The aim is to reduce the 30 features to a small, informative and non-redundant subset using descriptive statistics.
+
+#### Histogram
+
+Histograms of each feature, split by diagnosis, show how well the two classes separate. The smaller the overlap between the malignant and benign distributions, the easier the feature is to classify with. For example, `radius_se` overlaps little, `perimeter_worst` overlaps partially, and `texture_se` overlaps almost completely.
 
 <p align="center">
-  <img src="images/task1_histograms.png" width="640" alt="Figure 1. Histograms of malignant vs. benign distributions. Overlap is small for perimeter_worst, partial for radius_se and large for texture_se."><br>
-  <em>Figure 1. Histograms of malignant vs. benign distributions. Overlap is small for perimeter_worst, partial for radius_se and large for texture_se.</em>
+  <img src="images/task1_histograms.png" width="640" alt="Histograms of malignant vs. benign distributions"><br>
+  <em>Figure 1. Histograms of malignant vs. benign distributions for (a) radius_se, (b) perimeter_worst and (c) texture_se.</em>
 </p>
 
+#### Outliers
+
+The number of outliers is counted for each feature. Features with fewer outliers, such as `perimeter_worst`, are more helpful for classification.
+
 <p align="center">
-  <img src="images/task1_outliers.png" width="760" alt="Figure 2. Outlier comparison between benign (B) and malignant (M) tumors for perimeter_worst, texture_se and radius_se."><br>
+  <img src="images/task1_outliers.png" width="760" alt="Outlier comparison between benign and malignant tumors"><br>
   <em>Figure 2. Outlier comparison between benign (B) and malignant (M) tumors for perimeter_worst, texture_se and radius_se.</em>
 </p>
-2. **Variance filter.** Features with (near-)zero variance carry no discriminative information and are removed.
-3. **Redundancy filter.** Pairwise correlation and covariance are computed. For the highest-ranked features (`perimeter_worst`, `area_worst`, `area_mean`), features that are strongly correlated or covarying with them are removed, so that only one representative of each redundant group is kept.
+
+#### Effect size
+
+Effect size (Cohen's d) measures how different the two groups are. A value larger than 0.8 means the groups differ clearly. Features below this threshold are hard to classify with: `smoothness_mean`, `symmetry_mean`, `fractal_dimension_mean`, `texture_se`, `smoothness_se`, `compactness_se`, `concavity_se`, `symmetry_se`, `fractal_dimension_se` and `fractal_dimension_worst`.
 
 <p align="center">
-  <img src="images/task1_correlation_heatmap.png" width="520" alt="Figure 3. Pairwise correlation map of the 30 features."><br>
-  <em>Figure 3. Pairwise correlation map of the 30 features.</em>
+  <img src="images/task1_effect_size.png" width="460" alt="Effect size of each feature"><br>
+  <em>Figure 3. Effect size of each feature.</em>
 </p>
+
+#### Variance
+
+Variance measures how far the data spread around their mean. A (near-)zero variance means that a feature has the same or very similar values in all samples and therefore does not help classification.
 
 <p align="center">
-  <img src="images/task1_feature_ranking.png" width="760" alt="Figure 4. Ranking of the 30 features by total score (lower is better)."><br>
-  <em>Figure 4. Ranking of the 30 features by total score (lower is better).</em>
+  <img src="images/task1_variance.png" width="460" alt="Variance of each feature"><br>
+  <em>Figure 4. Variance of each feature.</em>
 </p>
 
-**Selected features (5):**
+#### Correlation
 
-| Rank | Feature |
-|------|---------|
-| 1 | `perimeter_worst` |
-| 2 | `area_worst` |
-| 3 | `area_mean` |
-| 4 | `texture_worst` |
-| 5 | `area_se` |
+Correlation measures how linearly related two features are, from −1 (negatively correlated) through 0 (uncorrelated) to 1 (positively correlated). If two features are highly correlated, one of them can be removed. For example, `perimeter_mean` is highly correlated with `radius_mean`.
+
+<p align="center">
+  <img src="images/task1_correlation_heatmap.png" width="520" alt="Pairwise correlation map"><br>
+  <em>Figure 5. Pairwise correlation map of the 30 features.</em>
+</p>
+
+#### Covariance
+
+Covariance shows how much two features change together. If the covariance between two features is large, the features are identical or very similar. For example, features with a high covariance with `area_mean` can be removed.
+
+<p align="center">
+  <img src="images/task1_covariance.png" width="300" alt="Feature pairs with highest covariance"><br>
+  <em>Figure 6. Feature pairs with the highest covariance.</em>
+</p>
+
+### Best features and how they were determined
+
+The five selected features are `perimeter_worst`, `area_worst`, `area_mean`, `texture_worst` and `area_se`. They were determined as follows:
+
+1. **Score each feature.** All 30 features are ranked separately by histogram overlap (smaller overlap area is better), outlier count (fewer outliers are better) and effect size (larger is better).
+2. **Combine the ranks.** The three ranks are summed into a total score, which gives an overall ranking from first to 30th.
+3. **Variance filter.** Features with zero variance are deleted.
+4. **Correlation and covariance filter.** Features with high correlation or covariance with the top-ranked features (`perimeter_worst`, `area_worst`, `area_mean`) are deleted, keeping one representative of each redundant group. Five features remain.
+
+<p align="center">
+  <img src="images/task1_feature_ranking.png" width="760" alt="Ranking of features by total score"><br>
+  <em>Figure 7. Ranking of the 30 features by total score (lower is better).</em>
+</p>
 
 ### Classifiers
 
-- **Random Forest**: an ensemble of decision trees trained on random subsets of data and features, with predictions averaged across trees (`n_estimators=10`).
-- **Support Vector Machine**: finds the maximum-margin hyperplane between classes (`kernel="linear"`).
+- **Random Forest.** A random forest builds multiple decision trees on the training data and averages their predictions to reduce the loss. Instead of searching for the optimal cut point, it splits on randomly chosen features and cut points (`n_estimators=10`).
+- **Support Vector Machine.** An SVM finds the hyperplane that maximises the margin between the classes, and a new sample is predicted from the side of the space it is mapped to. We use a linear kernel (`kernel="linear"`).
 
-Evaluation uses an 80/20 train/test split (`test_size=0.2`, `random_state=0`).
+Both models are trained on the five selected features with an 80/20 train/test split (`test_size=0.2`, `random_state=0`).
 
 ### Results
 
-| Model | Accuracy | Confusion matrix (rows = true, cols = predicted; order B, M) |
-|-------|----------|----------------------------------------------------------|
+| Model | Accuracy | Confusion matrix (rows = true, columns = predicted; order B, M) |
+|-------|----------|------------------------------------------------------------------|
 | Random Forest | **0.97** | B: 65 / 2, M: 1 / 46 |
 | Linear SVM | 0.93 | B: 62 / 5, M: 3 / 44 |
 
 <p align="center">
-  <img src="images/task1_rf_svm_results.png" width="560" alt="Figure 5. Accuracy and confusion matrices of Random Forest (left) and linear SVM (right)."><br>
-  <em>Figure 5. Accuracy and confusion matrices of Random Forest (left) and linear SVM (right).</em>
+  <img src="images/task1_rf_svm_results.png" width="560" alt="Accuracy and confusion matrices of Random Forest and SVM"><br>
+  <em>Figure 8. Accuracy and confusion matrices of Random Forest (left) and linear SVM (right).</em>
 </p>
 
-Random Forest outperforms the linear SVM on the selected features. A likely explanation is that Random Forest is robust to outliers, whereas the SVM is sensitive to them. Outliers were used as a feature-ranking criterion but were deliberately not removed from the data.
+### Comparison of the two methods
+
+Random Forest achieves higher accuracy than the SVM. Random forests handle multivariable problems well and are not sensitive to outliers, whereas SVMs are. Outliers were used to rank the features but were deliberately not removed from the data, which is a plausible reason for the lower SVM accuracy.
 
 ---
 
-## Task 2: Malaria Cell Detection with Deep Learning
+## Task 2: Deep Learning
 
-**Notebook:** `Project2_CNN.ipynb`
+**Notebook:** [`Task2_CNN.ipynb`](Task2_CNN.ipynb)
 
-### Data
+### Data description
 
-The [NIH/NLM malaria cell image dataset](https://lhncbc.nlm.nih.gov/publication/pub9932) [3] contains **27,558** segmented single-cell images, evenly split between *parasitized* and *uninfected* cells. Infected cells typically show darker stained parasite regions that are absent in healthy cells; the CNN is trained to learn these patterns.
+The malaria cell image dataset from the U.S. National Library of Medicine [3] contains **27,558** cell images, with equal numbers of parasitized and uninfected cells. Infected cells show visible differences from healthy cells (typically darker stained parasite regions), and the deep learning model is trained to find these patterns.
 
 <p align="center">
-  <img src="images/task2_sample_cells.png" width="320" alt="Figure 6. Example parasitized (malaria) and uninfected (healthy) cell images."><br>
-  <em>Figure 6. Example parasitized (malaria) and uninfected (healthy) cell images.</em>
+  <img src="images/task2_sample_cells.png" width="320" alt="Example parasitized and uninfected cells"><br>
+  <em>Figure 9. Example parasitized (malaria) and uninfected (healthy) cell images.</em>
 </p>
 
-The dataset ships as two class folders. A custom script re-organises it into `training/`, `validation/` and `testing/` folders, each with one sub-folder per class:
+### Method
 
-```
-cell_images/
-├── training/    {parasitized, uninfected}
-├── validation/  {parasitized, uninfected}
-└── testing/     {parasitized, uninfected}
-```
+#### Data preprocessing
 
-### Preprocessing
+**Splitting data.** The original dataset contains only two class folders, so a custom Python script creates `training`, `validation` and `testing` sets, each with one sub-folder per class.
 
-Images are loaded with Keras `ImageDataGenerator` [4] and `flow_from_directory`, which derives class labels from folder names. All images are resized to **64×64×3** and rescaled to [0, 1]. The training set is augmented on the fly; validation and test images are only rescaled.
+<p align="center">
+  <img src="images/task2_folder_structure.png" width="420" alt="Original and new folder structure"><br>
+  <em>Figure 10. Original (left) and new (right) folder structure for training, validation and testing.</em>
+</p>
+
+**Image augmentation.** Images are loaded with Keras `ImageDataGenerator` [4], which applies random transformations to the training images to produce new, altered versions. All images are resized to 64×64 and rescaled to [0, 1]. Validation and test images are rescaled only.
 
 | Augmentation | Setting |
 |--------------|---------|
@@ -156,69 +198,68 @@ Images are loaded with Keras `ImageDataGenerator` [4] and `flow_from_directory`,
 | Shear | 0.05 |
 | Horizontal flip | Yes |
 
-### Model architecture
+**Flow from directory.** `flow_from_directory` infers the class of each image from the name of the folder it is stored in.
 
-| Block | Layers |
-|-------|--------|
-| Feature extraction | 3 × [`Conv2D` (3×3, ReLU) → `MaxPooling2D` (2×2)] with 32, 64 and 128 filters |
-| Classifier | `Flatten` → `Dense(128, ReLU)` → `Dropout(0.3)` → `Dense(128, ReLU)` → `Dropout(0.3)` → `Dense(2, sigmoid)` |
+#### Model
+
+- **Convolutional layers.** Three convolutional layers with 3×3 windows (32, 64 and 128 filters), each followed by 2×2 max pooling for spatial reduction. ReLU is used as the activation function.
+- **Flatten layer.** Between the convolutional and fully connected layers, a flatten layer transforms the two-dimensional feature maps into a vector that can be fed into the fully connected classifier.
+- **Fully connected layers.** Two dense layers (128 units, ReLU), each followed by dropout (0.3) to reduce over-fitting, and a final 2-unit sigmoid output layer for the two-class problem.
+
+The model is compiled with the Adam optimizer and binary cross-entropy loss, and trained for **50 epochs** with a **batch size of 32**. A `ModelCheckpoint` callback keeps the weights with the best validation accuracy. Each epoch took approximately 212 seconds on a Colab TPU.
 
 <p align="center">
-  <img src="images/task2_cnn_architecture.png" width="260" alt="Figure 7. CNN architecture with layer output shapes."><br>
-  <em>Figure 7. CNN architecture with layer output shapes.</em>
+  <img src="images/task2_cnn_architecture.png" width="260" alt="CNN architecture"><br>
+  <em>Figure 11. CNN architecture with layer output shapes.</em>
 </p>
 
-### Training configuration
+#### Evaluation
 
-| Setting | Value |
-|---------|-------|
-| Optimizer | Adam |
-| Loss | Binary cross-entropy |
-| Epochs | 50 |
-| Batch size | 32 |
-| Checkpointing | `ModelCheckpoint` saves the weights with the best validation accuracy |
-| Hardware | Google Colab (TPU), ~212 s per epoch |
+The prediction generator returns predictions on the test set, from which the confusion matrix is computed. A formatted classification report is produced with scikit-learn's `classification_report` [5], and training loss and accuracy are plotted per epoch.
 
 ### Results
 
-| Split | Accuracy |
-|-------|----------|
-| Training (epoch 50) | 96.73% |
-| Validation (epoch 50) | 96.39% |
-| **Test (best checkpoint, n = 5,512)** | **97%** |
+After the 50th epoch, the model reaches:
 
-Test-set classification report:
+- **96.73%** accuracy on the training data
+- **96.39%** accuracy on the validation data
+
+The best checkpoint is saved and evaluated on unseen test data.
+
+<p align="center">
+  <img src="images/task2_training_log.png" width="760" alt="Training log of the last epochs"><br>
+  <em>Figure 12. Training log of the final epochs.</em>
+</p>
 
 | Class | Precision | Recall | F1-score | Support |
 |-------|-----------|--------|----------|---------|
 | parasitized | 0.98 | 0.96 | 0.97 | 2,726 |
 | uninfected | 0.96 | 0.98 | 0.97 | 2,786 |
-| **macro avg** | 0.97 | 0.97 | 0.97 | 5,512 |
+| **accuracy** | | | **0.97** | 5,512 |
+| macro avg | 0.97 | 0.97 | 0.97 | 5,512 |
+| weighted avg | 0.97 | 0.97 | 0.97 | 5,512 |
 
 <p align="center">
-  <img src="images/task2_classification_report.png" width="480" alt="Figure 8. Classification report on the test set."><br>
-  <em>Figure 8. Classification report on the test set.</em>
+  <img src="images/task2_classification_report.png" width="480" alt="Classification report on the test set"><br>
+  <em>Figure 13. Classification report on the test set.</em>
 </p>
 
-Training and validation loss/accuracy curves converge together, indicating no marked over- or under-fitting, and the high test F1-score suggests the model generalises well to unseen cells.
+The model reaches 97% accuracy and a 97% F1-score on the test data, which suggests that it generalises well to unseen data. The training curves show high accuracy and low loss, with training and validation curves close together, so the model shows no signs of over- or under-fitting.
 
 <p align="center">
-  <img src="images/task2_training_curves.png" width="500" alt="Figure 9. Training and validation loss/accuracy over 50 epochs."><br>
-  <em>Figure 9. Training and validation loss/accuracy over 50 epochs.</em>
+  <img src="images/task2_training_curves.png" width="500" alt="Training and validation loss and accuracy"><br>
+  <em>Figure 14. Training and validation loss/accuracy over 50 epochs.</em>
 </p>
 
 ---
 
 ## Discussion
 
-**Traditional ML vs. deep learning.** In Task 1, the input is structured, hand-engineered features. Their quality drives performance, so substantial preprocessing and feature selection is required and the algorithm needs this guidance. In Task 2, the CNN learns hierarchical representations directly from raw pixels, so no manual feature design is necessary. The trade-off is greater data and compute demands.
+**Main difference between the two approaches.** In traditional machine learning, the input is structured data from which an algorithm can learn, and the data must be processed (here, feature selection) before training. The models become better at their function, but they still need guidance. In deep learning, algorithms are organised in layers of an artificial neural network, each layer providing a different representation. The network can learn from structured or unstructured data, such as images, and decide by itself which features matter, without manual feature design.
 
-**Why this is a typical data science project.** The project covers the full workflow: exploring and filtering noisy data with statistics, selecting features, training and comparing models, and extending the same goal to image data with deep learning.
+**Why this is a typical data science project.** In Task 1 we learn how to filter useful information from messy data by combining several statistics and then apply it to model training. Suitable feature selection helps both Random Forest and SVM to distinguish malignant from benign tumors and improves accuracy. In Task 2 we learn to process image data and use deep learning to read images and extract meaning from them. Both tasks match the aim of data science: obtaining meaningful information from data using mathematics, computing and statistics.
 
-**Limitations and possible extensions**
-- Task 1 reports a single train/test split on 114 test samples; cross-validation would give more reliable estimates. Random Forest uses only 10 trees and neither model is hyper-parameter tuned.
-- Task 2 reports results from a single run; the stochastic training process means repeated runs would be needed to quantify variance.
-- Neither task is externally validated, so results should not be interpreted as clinical performance.
+**Limitations.** Task 1 reports a single train/test split (114 test samples) and no hyper-parameter tuning; cross-validation would give more reliable estimates. Task 2 reports a single training run. Neither task is externally validated, so the results do not represent clinical performance.
 
 ---
 
@@ -226,20 +267,20 @@ Training and validation loss/accuracy curves converge together, indicating no ma
 
 ### Requirements
 
-- Python 3.x
+- Python 3
 - Task 1: `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`
 - Task 2: `tensorflow` / `keras`, `imutils`, `scikit-learn`, `matplotlib`, `numpy`
 
 ### Task 1
 
 1. Download [`wdbc.data`](https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.data) and place it next to the notebook (the notebook reads `wdbc.data`).
-2. Open `Tumor_Diagnosis_with_ML.ipynb` in Jupyter or Google Colab and run all cells.
+2. Open `Task1_Tumor_Diagnosis_with_ML.ipynb` in Jupyter or Google Colab and run all cells.
 
 ### Task 2
 
-1. Download the [malaria cell image dataset](https://lhncbc.nlm.nih.gov/publication/pub9932) and split it into `training/`, `validation/` and `testing/` folders as shown above.
-2. Open `Project2_CNN.ipynb` in Google Colab (a GPU/TPU runtime is recommended).
-3. Update `BASE_PATH` and the checkpoint `filepath` in the notebook to your own locations (the notebook mounts Google Drive by default).
+1. Download the [malaria cell image dataset](https://lhncbc.nlm.nih.gov/publication/pub9932) and split it into `training/`, `validation/` and `testing/` folders as shown in Figure 10.
+2. Open `Task2_CNN.ipynb` in Google Colab (a GPU/TPU runtime is recommended).
+3. Set `BASE_PATH` and the checkpoint `filepath` in the notebook to your own locations (the notebook mounts Google Drive by default).
 4. Run all cells to train, evaluate and plot the results.
 
 ---
